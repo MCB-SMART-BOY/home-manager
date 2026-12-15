@@ -65,7 +65,7 @@ command = "vscode-json-language-server"
 args = ["--stdio"]
 
 [language-server.clangd]
-command = "clangd"
+command = "clangd-project-include"
 args = [
   "--background-index",
   "--clang-tidy",
@@ -168,7 +168,16 @@ formatter = { command = "prettier", args = ["--parser", "yaml"] }
 name = "bash"
 scope = "source.bash"
 injection-regex = "(shell|bash|zsh|sh)"
-file-types = ["sh", "bash", "zsh", ".zshrc", ".bashrc", ".bash_profile", ".zshenv", ".zprofile"]
+file-types = [
+  "sh",
+  "bash",
+  "zsh",
+  ".zshrc",
+  ".bashrc",
+  ".bash_profile",
+  ".zshenv",
+  ".zprofile",
+]
 roots = []
 comment-token = "#"
 language-servers = ["bash-language-server"]
@@ -361,7 +370,13 @@ roots = ["dune-project", "dune", ".merlin", "opam"]
 language-servers = ["ocamllsp"]
 indent = { tab-width = 2, unit = "  " }
 auto-format = true
-formatter = { command = "opam", args = ["exec", "--", "ocamlformat", "--impl", "-"] }
+formatter = { command = "opam", args = [
+  "exec",
+  "--",
+  "ocamlformat",
+  "--impl",
+  "-",
+] }
 block-comment-tokens = { start = "(*", end = "*)" }
 
 [[language]]
@@ -373,7 +388,13 @@ roots = ["dune-project", "dune", ".merlin", "opam"]
 language-servers = ["ocamllsp"]
 indent = { tab-width = 2, unit = "  " }
 auto-format = true
-formatter = { command = "opam", args = ["exec", "--", "ocamlformat", "--intf", "-"] }
+formatter = { command = "opam", args = [
+  "exec",
+  "--",
+  "ocamlformat",
+  "--intf",
+  "-",
+] }
 block-comment-tokens = { start = "(*", end = "*)" }
 
 
@@ -383,3 +404,19 @@ name = "lean"
 file-types = ["lean"]
 roots = ["lakefile.lean", "lean-toolchain", ".git"]
 language-servers = ["lean"]
+
+# NASM - x86 汇编
+[[language]]
+name = "nasm"
+file-types = ["nasm"]
+comment-token = ";"
+
+[[language]]
+name = "gas"
+scope = "source.gas"
+file-types = ["S", "s", "asm"]
+injection-regex = "gas"
+comment-token = "#"
+grammar = "gas"
+auto-format = false
+indent = { tab-width = 4, unit = "    " }

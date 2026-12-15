@@ -5,6 +5,7 @@ _:
   programs.nixvim = {
     enable = true;
     defaultEditor = false;
+    version.enableNixpkgsReleaseCheck = false;
     viAlias = true;
     vimAlias = true;
     vimdiffAlias = true;

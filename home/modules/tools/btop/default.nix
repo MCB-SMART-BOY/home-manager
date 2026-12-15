@@ -1,6 +1,21 @@
+{ pkgs, ... }:
+
 {
   programs.btop = {
     enable = true;
+    package =
+      if pkgs.stdenv.hostPlatform.isLinux then
+        pkgs.symlinkJoin {
+          name = "btop-${pkgs.btop.version}";
+          paths = [ pkgs.btop ];
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+          postBuild = ''
+            wrapProgram "$out/bin/btop" \
+              --prefix LD_LIBRARY_PATH : "/run/opengl-driver/lib"
+          '';
+        }
+      else
+        pkgs.btop;
     settings = {
       # Catppuccin Mocha/Purple: opaque and consistent with the desktop theme.
       color_theme = "catppuccin";

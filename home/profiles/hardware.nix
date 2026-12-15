@@ -19,5 +19,7 @@
     efibootmgr
     sbctl
     flashrom
+    minicom
+    qemu
   ];
 }
