@@ -1,42 +1,16 @@
--- Learn how to configure Hyprland: https://wiki.hypr.land/Configuring/Start/
-
--- Omarchy's bootstrap keeps path setup out of this user config.
+-- Omarchy supplies the shell, system controls and per-monitor slot allocation.
 dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/bootstrap.lua")
-
--- Disable all Omarchy default bindings. Add your own in hypr/bindings.lua.
--- omarchy_default_bindings = false
---
--- Or disable only bindings for Omarchy's preinstalled apps/web apps while
--- keeping core window-manager bindings:
--- omarchy_preinstalled_bindings = false
---
--- Disable Omarchy's default touchpad gestures. Add your own in hypr/input.lua.
--- omarchy_default_gestures = false
-
--- Load Omarchy defaults.
+omarchy_preinstalled_bindings = false
+omarchy_default_gestures = false
 require("default.hypr.omarchy")
 
--- Put your personal overrides in these files. They're loaded after Omarchy's
--- defaults so package updates can improve the defaults without rewriting your
--- ~/.config/hypr files.
 require("hypr.monitors")
-require("hypr.input")
-require("hypr.bindings")
 require("hypr.looknfeel")
+require("hypr.rules.windows")
+require("hypr.bindings")
+require("hypr.input")
 require("hypr.autostart")
 
--- Toggle config flags dynamically.
+-- Keep display-panel overrides, device toggles and workspace modes functional.
 require("default.hypr.toggles")
-
--- The Glassy bar toggle resets blur to its default size; override it last.
-hl.config({
-  decoration = {
-    blur = {
-      size = 8,
-      passes = 2,
-    },
-  },
-})
-
--- Add any other personal Hyprland configuration below.
--- o.window("qemu", { workspace = "5" })
+hl.config({ decoration = { blur = { size = 8, passes = 2 } } })
