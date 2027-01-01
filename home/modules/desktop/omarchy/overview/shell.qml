@@ -131,10 +131,25 @@ ShellRoot {
         readonly property var surface: client ? client.wayland : null
         readonly property string app: surface && surface.appId ? surface.appId
             : (client && client.lastIpcObject.class ? client.lastIpcObject.class : "窗口")
-        radius: 14
-        color: click.containsMouse ? "#36394e" : "#242639"
-        border.width: 2
-        border.color: root.current === client ? "#cba6f7" : "#45475a"
+        readonly property bool selected: root.overview && root.current === client
+        radius: 22
+        // Only the fill is translucent. Keep the thumbnail and title crisp.
+        gradient: Gradient {
+            GradientStop { position: 0; color: "#8c53647e" }
+            GradientStop { position: 0.18; color: "#73212c42" }
+            GradientStop { position: 0.75; color: "#76151d31" }
+            GradientStop { position: 0.92; color: "#bd111b2f" }
+            GradientStop { position: 1; color: "#e010182b" }
+        }
+        border.width: tile.selected ? 2 : 1
+        border.color: tile.selected ? "#c9dbff" : click.containsMouse ? "#cceaf6ff" : "#77edfbff"
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 2
+            radius: tile.radius - 2
+            color: tile.selected ? "#224489f0" : click.containsMouse ? "#14ffffff" : "transparent"
+            Behavior on color { ColorAnimation { duration: 110 } }
+        }
         Item {
             id: image
             anchors { top: parent.top; bottom: label.top; left: parent.left; right: parent.right; margins: 12 }
@@ -157,7 +172,7 @@ ShellRoot {
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 font.pixelSize: 21
-                color: "#cba6f7"
+                color: "#e1ebff"
             }
         }
         Text {
@@ -165,8 +180,9 @@ ShellRoot {
             anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 14 }
             text: tile.client && tile.client.title ? tile.client.title : tile.app
             textFormat: Text.PlainText
-            color: "#cdd6f4"
+            color: "#f6f9ff"
             font.pixelSize: 14
+            font.weight: Font.Medium
             elide: Text.ElideRight
         }
         MouseArea {
@@ -184,22 +200,24 @@ ShellRoot {
         readonly property string focusedName: Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
         screen: Quickshell.screens.find(s => s.name === panel.focusedName) || Quickshell.screens[0] || null
         visible: root.mode !== ""
-        anchors { top: true; bottom: true; left: true; right: true }
+        // Acrylic follows the layer surface. Keep the preview the size
+        // of its card and let layer-shell center it on the focused output.
+        anchors { top: root.overview; bottom: root.overview; left: root.overview; right: root.overview }
+        implicitWidth: Math.min(520, Math.round((screen ? screen.width : 1040) * 0.5))
+        implicitHeight: Math.min(350, Math.round((screen ? screen.height : 600) * 0.6))
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.namespace: "mcb-window-view"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: root.overview ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         mask: Region { item: root.overview ? overviewArea : null }
-        color: root.overview ? "#ee11111b" : "transparent"
+        color: root.overview ? "#b50b1220" : "transparent"
         // A preview can be unmapped and recreated on a different output.
         onClosed: if (root.overview) Qt.quit()
 
         Tile {
             visible: !root.overview && !!client
             client: root.overview ? null : root.current
-            anchors.centerIn: parent
-            width: Math.min(520, panel.width * 0.5)
-            height: Math.min(350, panel.height * 0.6)
+            anchors.fill: parent
         }
 
         Item {
@@ -226,13 +244,13 @@ ShellRoot {
                 text: root.rows.length ? "窗口总览" : "没有可切换的窗口"
                 font.pixelSize: 24
                 font.weight: Font.DemiBold
-                color: "#cdd6f4"
+                color: "#f6f9ff"
             }
             Text {
                 anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; bottomMargin: 22 }
                 text: "方向键 / H J K L 选择      Tab 下一个      Enter 切换      Esc 返回"
                 font.pixelSize: 14
-                color: "#a6adc8"
+                color: "#e1ebff"
             }
             ListView {
                 id: list
@@ -257,7 +275,7 @@ ShellRoot {
                                 text: group.modelData.label
                                 textFormat: Text.PlainText
                                 font.pixelSize: 15
-                                color: "#cba6f7"
+                                color: "#e1ebff"
                                 width: root.tileWidth
                                 elide: Text.ElideRight
                             }

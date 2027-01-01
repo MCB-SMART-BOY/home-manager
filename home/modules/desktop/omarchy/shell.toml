@@ -1,7 +1,30 @@
 [font]
 base-size = 14
 
+# Keep theme colors and text opaque. The scrim stays below the Hyprland
+# layer rule's cutoff, so opening a menu leaves the surrounding desktop sharp.
+[menu]
+border = "#f4fbff #b1d5ff54 #c0d8ffcf 135deg"
+background-alpha = 0.78
+scrim-alpha = 0.28
+border-alpha = 0.42
+border-width = 1
+
+[popups]
+border = "menu.border"
+background-alpha = 0.82
+border-alpha = 0.42
+border-width = 1
+
 [notifications]
 background-alpha = 0.75
 border = "#c0caf5"
 border-alpha = 0.35
+border-width = 1
+
+# The Dock applies the shelf opacity to both the fill and its rim.
+[dock]
+background-alpha = 0.42
+border = "menu.border"
+border-alpha = 0.9
+border-width = 1

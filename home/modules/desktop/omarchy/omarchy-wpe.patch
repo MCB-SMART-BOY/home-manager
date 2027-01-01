@@ -1,0 +1,65 @@
+diff --git a/manifest.json b/manifest.json
+index 5b40cb0..4fe1a57 100644
+--- a/manifest.json
++++ b/manifest.json
+@@ -8,19 +8,10 @@
+   "description": "Browse, preview, and apply Wallpaper Engine wallpapers with linux-wallpaperengine.",
+   "kinds": [
+     "overlay",
+-    "bar-widget",
+     "service"
+   ],
+   "entryPoints": {
+     "overlay": "Overlay.qml",
+-    "barWidget": "BarWidget.qml",
+     "service": "Service.qml"
+-  },
+-  "barWidget": {
+-    "displayName": "Wallpaper Engine",
+-    "description": "Open the Wallpaper Engine picker",
+-    "category": "Appearance",
+-    "allowMultiple": false,
+-    "defaultSection": "right"
+   }
+ }
+diff --git a/wpe.sh b/wpe.sh
+index 80cafff..02ee25d 100755
+--- a/wpe.sh
++++ b/wpe.sh
+@@ -256,16 +256,6 @@ stop_screen() {
+   rm -f "$RUN_DIR/$screen.pid" "$RUN_DIR/$screen.args"
+ }
+
+-# linux-wallpaperengine's comm is truncated to 15 characters. Anything not
+-# tracked here (a manual run, an older single-process launch) would stack on
+-# top of ours, so it goes.
+-kill_strays() {
+-  local pid tracked=" $(cat "$RUN_DIR"/*.pid 2>/dev/null | tr '\n' ' ') "
+-  for pid in $(pgrep -x linux-wallpaper); do
+-    [[ $tracked == *" $pid "* ]] || kill "$pid" 2>/dev/null
+-  done
+-}
+-
+ # Fills ARGS with the renderer command line for one monitor.
+ build_args() {
+   # The background layer keeps desktop widgets on the bottom layer (clocks and
+@@ -318,7 +308,6 @@ launch() {
+     screen=$(basename "$file" .pid)
+     [[ -n ${desired[$screen]:-} ]] || stop_screen "$screen"
+   done
+-  kill_strays
+
+   for screen in "${!desired[@]}"; do
+     build_args "$screen" "${desired[$screen]}"
+@@ -335,9 +324,9 @@ launch() {
+ stop_all() {
+   local file
+   for file in "$RUN_DIR"/*.pid; do
+-    [[ -e $file ]] && stop_screen "$(basename "$file" .pid)"
++    [[ -e $file ]] || continue
++    stop_screen "$(basename "$file" .pid)"
+   done
+-  kill_strays
+ }
+
+ # Renderer failures (unsupported scenes, web crashes) all happen well inside

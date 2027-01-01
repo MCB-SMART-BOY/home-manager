@@ -1,0 +1,43 @@
+diff --git a/src/WallpaperEngine/Render/Objects/CImage.cpp b/src/WallpaperEngine/Render/Objects/CImage.cpp
+index 470e295..3dbc281 100644
+--- a/src/WallpaperEngine/Render/Objects/CImage.cpp
++++ b/src/WallpaperEngine/Render/Objects/CImage.cpp
+@@ -201,0 +202,3 @@ CImage::CImage (Wallpapers::CScene& scene, const Image& image) :
++	} else if (this->m_image.model->solidlayer) {
++	    // Some solid layers start collapsed on one axis. OpenGL still needs a valid attachment.
++	    size = glm::max (size, glm::vec2 (1.0f));
+diff --git a/src/WallpaperEngine/Render/Objects/Effects/CPass.cpp b/src/WallpaperEngine/Render/Objects/Effects/CPass.cpp
+index e93c293..de308d6 100644
+--- a/src/WallpaperEngine/Render/Objects/Effects/CPass.cpp
++++ b/src/WallpaperEngine/Render/Objects/Effects/CPass.cpp
+@@ -379 +379,7 @@ void CPass::setupRenderUniforms () {
+-		glUniform4fv (value->id, 1, glm::value_ptr (*static_cast<const glm::vec4*> (value->value)));
++		// These image shaders read opacity from g_Color4.a, not a separate uniform.
++		if (value->name == "g_Color4" && (this->m_pass.shader == "genericimage3" || this->m_pass.shader == "genericimage4")) {
++		    const auto& tint = this->m_renderable.getColor4 ();
++		    glUniform4f (value->id, tint.r, tint.g, tint.b, tint.a * this->m_renderable.getAlpha ());
++		} else {
++		    glUniform4fv (value->id, 1, glm::value_ptr (*static_cast<const glm::vec4*> (value->value)));
++		}
+diff --git a/src/WallpaperEngine/Render/Shaders/ShaderUnit.cpp b/src/WallpaperEngine/Render/Shaders/ShaderUnit.cpp
+index fcc03fc..97bb77f 100644
+--- a/src/WallpaperEngine/Render/Shaders/ShaderUnit.cpp
++++ b/src/WallpaperEngine/Render/Shaders/ShaderUnit.cpp
+@@ -84,0 +85,10 @@ void ShaderUnit::preprocess () {
++    // Iris follow-cursor effects use HLSL's implicit vec4 -> vec2 truncation.
++    if (this->m_type == GLSLContext::UnitType_Vertex
++        && this->m_preprocessed.find ("varying vec4 v_PointerUV;") != std::string::npos
++        && this->m_preprocessed.find ("uniform vec2 g_Scale;") != std::string::npos) {
++        const auto offset = this->m_preprocessed.find ("v_PointerUV * (g_Scale * g_Scale_FollowCursor_Multiplier)");
++        if (offset != std::string::npos) {
++            this->m_preprocessed.insert (offset + sizeof ("v_PointerUV") - 1, ".xy");
++        }
++    }
++
+@@ -166,0 +177,6 @@ void ShaderUnit::preprocessIncludes () {
++	// Includes are hoisted out of their original conditional blocks. The
++	// depth helper must only compile when its sampler macro is in scope.
++	if (filename == "common_softblending.h") {
++	    content = "\n#ifdef SOFTBLEND_DEPTH_SAMPLER\n" + content + "#endif\n";
++	}
++

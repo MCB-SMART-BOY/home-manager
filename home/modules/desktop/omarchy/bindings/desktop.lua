@@ -5,7 +5,7 @@ local desktop = "bash " .. o.shell_quote(scripts .. "desktop.sh") .. " "
 local capture = "bash " .. o.shell_quote(scripts .. "capture.sh") .. " "
 
 -- Applications. Super+Return already follows the selected terminal.
-o.rebind("SUPER + ALT + RETURN", "Floating terminal", "kitty --class float-term")
+o.rebind("SUPER + ALT + RETURN", "Floating terminal", "kitty --class float-term -o background_opacity=0.60")
 o.rebind("SUPER + E", "File manager", o.cmd_present("nautilus") and { launch = "nautilus" } or { omarchy = "files" })
 o.rebind("SUPER + B", "Browser", { omarchy = "browser" })
 o.rebind("SUPER + T", "Telegram", { launch = o.cmd_present("Telegram") and "Telegram" or "telegram-desktop" })
@@ -63,11 +63,11 @@ o.rebind("SUPER + SHIFT + P", "Turn off displays", function()
   end, { timeout = 500, type = "oneshot" })
 end)
 
--- Omarchy provides loop controls and desktop icons in place of Noctalia's plugins.
+-- Keep Workshop playback separate from the standard wallpaper picker.
 o.rebind("SUPER + SHIFT + W", "Next background", "omarchy-theme-bg-next")
 o.rebind("SUPER + ALT + SHIFT + W", "Previous background", desktop .. "previous")
 o.rebind("SUPER + CTRL + SHIFT + W", "Random background", desktop .. "random")
-o.rebind("SUPER + CTRL + ALT + W", "Wallpaper loop controls", { menu = "appearance.background.loops" })
+o.rebind("SUPER + CTRL + ALT + W", "Wallpaper Engine", { panel = "lbarto12.omarchy-wpe" })
 o.rebind("SUPER + CTRL + ALT + D", "Toggle desktop icons", desktop .. "icons")
 o.rebind("SUPER + CTRL + SHIFT + T", "Toggle light and dark mode",
   "omarchy-theme-mode toggle || omarchy-notification-send '无法切换明暗模式，请检查当前主题是否支持两种模式。'")
